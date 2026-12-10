@@ -3,7 +3,7 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardMedia from '@mui/material/CardMedia';
 import Typography from '@mui/material/Typography';
-import { CardActionArea, Chip, IconButton, Stack, Box, Button } from '@mui/material';
+import { CardActionArea, Chip, IconButton, Stack, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from '../../judge/components/DeleteIcon';
 import { useSelector } from 'react-redux';
@@ -16,7 +16,7 @@ const imgUrl =
   'https://images.unsplash.com/photo-1555949963-aa79dcee981c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjB8fGNvbXB1dGVyJTIwc2NpZW5jZXxlbnwwfHwwfHx8MA%3D%3D&w=1000&q=80';
 
 export default function ExamCard({ exam }) {
-  const { examName, duration, totalQuestions, examId, liveDate, deadDate } = exam;
+  const { examName, duration, totalQuestions, examId } = exam;
   const { userInfo } = useSelector((state) => state.auth);
   const isAdmin = userInfo?.role === 'admin';
   const dispatch = useDispatch();

@@ -4,7 +4,7 @@ import * as cocoSsd from '@tensorflow-models/coco-ssd';
 import * as faceDetection from '@tensorflow-models/face-detection';
 import * as tf from '@tensorflow/tfjs';
 import axiosInstance from '../../../axios';
-import { Box, Card, Typography } from '@mui/material';
+import { Box, Card } from '@mui/material';
 import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 const COOLDOWN = 5000; const MIN_CONFIDENCE = 0.65; const PHONE_MIN_CONFIDENCE = 0.45;

@@ -1,16 +1,8 @@
 import React, { useState } from 'react';
-import { styled, Container, Box } from '@mui/material';
+import { styled, Box } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 
 import Header from './header/Header';
-import Sidebar from './sidebar/Sidebar';
-
-const MainWrapper = styled('div')(() => ({
-  // display: 'flex',
-  // minHeight: '100vh',
-  // width: '100%',
-}));
-
 const PageWrapper = styled('div')(() => ({
   // display: 'flex',
   // flexGrow: 1,
@@ -22,7 +14,6 @@ const PageWrapper = styled('div')(() => ({
 
 const ExamLayout = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
-  const [isMobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   // const lgUp = useMediaQuery((theme) => theme.breakpoints.up("lg"));
 
   return (
@@ -37,7 +28,7 @@ const ExamLayout = () => {
         {/* ------------------------------------------- */}
         <Header
           toggleSidebar={() => setSidebarOpen(!isSidebarOpen)}
-          toggleMobileSidebar={() => setMobileSidebarOpen(true)}
+          toggleMobileSidebar={() => {}}
         />
         {/* ------------------------------------------- */}
         {/* PageContent */}

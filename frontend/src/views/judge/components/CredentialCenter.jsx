@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Button, Card, CardContent, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Alert, Button, Card, CardContent, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { toast } from 'react-toastify';
 export default function CredentialCenter({ candidates, credentials, operationLabel }) {
   const known = new Map(credentials.map((row) => [row.email.toLowerCase(), row]));
