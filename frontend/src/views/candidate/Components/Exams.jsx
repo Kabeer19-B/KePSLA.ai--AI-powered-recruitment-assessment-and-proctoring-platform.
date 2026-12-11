@@ -1,20 +1,17 @@
 import React from 'react';
-import { Alert, CircularProgress, Grid, Stack, Typography } from '@mui/material';
+import { Alert, Button, CircularProgress, Grid, Stack, Typography } from '@mui/material';
 import PageContainer from 'src/components/container/PageContainer';
 import BlankCard from '../../../components/shared/BlankCard';
 import ExamCard from './ExamCard';
-import { useGetExamsQuery } from 'src/slices/examApiSlice';
 
-const Exams = () => {
-  // Fetch exam data from the backend using useGetExamsQuery
-  const { data: userExams = [], isLoading, isError, error } = useGetExamsQuery();
+const Exams = ({ userExams = [], isLoading, isError, error, onRetry }) => {
 
   if (isLoading) {
     return <Stack alignItems="center" spacing={1} sx={{ py: 6 }}><CircularProgress size={30} /><Typography color="text.secondary">Loading assessments…</Typography></Stack>;
   }
 
   if (isError) {
-    return <Alert severity="error" role="alert">Unable to load assessments. {error?.data?.message || 'Please refresh and try again.'}</Alert>;
+    return <Alert severity="error" role="alert" action={<Button color="inherit" size="small" onClick={onRetry}>Retry</Button>}>Unable to load assessments. {error?.data?.message || 'Please try again.'}</Alert>;
   }
 
   return (

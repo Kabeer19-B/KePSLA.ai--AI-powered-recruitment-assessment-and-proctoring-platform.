@@ -4,6 +4,7 @@ import Question from "../models/quesModel.js";
 import ExamAttempt from "../models/examAttemptModel.js";
 
 const candidateExam = async (examId, userId) => Exam.findOne({ examId, assignedCandidates: userId, published: true });
+const isAttemptExpired = (attempt, now = new Date()) => attempt?.status === "in_progress" && attempt.expiresAt && now >= new Date(attempt.expiresAt);
 
 const serializeAttempt = async (attempt) => {
   const mcqs = await Question.find({ examId: attempt.examId }).select("question options.optionText options._id ansmarks");
@@ -33,7 +34,7 @@ const startAttempt = asyncHandler(async (req, res) => {
     }
     attempt = await ExamAttempt.create({ examId: exam.examId, candidateId: req.user._id, startedAt: now, expiresAt: new Date(now.getTime() + exam.duration * 60 * 1000), verification });
   }
-  if (attempt.status === "in_progress" && new Date() >= attempt.expiresAt) {
+  if (isAttemptExpired(attempt)) {
     attempt.status = "submitted"; attempt.submittedAt = new Date(); await attempt.save();
   }
   res.status(200).json(await serializeAttempt(attempt));
@@ -42,7 +43,7 @@ const startAttempt = asyncHandler(async (req, res) => {
 const saveAnswer = asyncHandler(async (req, res) => {
   const attempt = await ExamAttempt.findOne({ _id: req.params.attemptId, candidateId: req.user._id });
   if (!attempt || attempt.status !== "in_progress") { res.status(403); throw new Error("Attempt is locked"); }
-  if (new Date() >= attempt.expiresAt) { attempt.status = "submitted"; attempt.submittedAt = new Date(); await attempt.save(); res.status(409); throw new Error("Exam time has expired"); }
+  if (isAttemptExpired(attempt)) { attempt.status = "submitted"; attempt.submittedAt = new Date(); await attempt.save(); res.status(409); throw new Error("Exam time has expired"); }
   const { questionId, optionId } = req.body;
   const question = await Question.findOne({ _id: questionId, examId: attempt.examId });
   if (!question) { res.status(404); throw new Error("Question not found"); }
@@ -56,6 +57,7 @@ const submitAttempt = asyncHandler(async (req, res) => {
   const attempt = await ExamAttempt.findOne({ _id: req.params.attemptId, candidateId: req.user._id });
   if (!attempt) { res.status(404); throw new Error("Attempt not found"); }
   if (attempt.status === "submitted") return res.status(200).json({ submitted: true, submittedAt: attempt.submittedAt });
+  if (isAttemptExpired(attempt)) { attempt.status = "submitted"; attempt.submittedAt = new Date(); await attempt.save(); res.status(409); throw new Error("Exam time has expired"); }
   const questions = await Question.find({ examId: attempt.examId });
   let score = 0;
   for (const question of questions) {
@@ -70,4 +72,4 @@ const submitAttempt = asyncHandler(async (req, res) => {
   res.status(200).json({ submitted: true, score, submittedAt: attempt.submittedAt });
 });
 
-export { startAttempt, saveAnswer, submitAttempt };
+export { startAttempt, saveAnswer, submitAttempt, isAttemptExpired };

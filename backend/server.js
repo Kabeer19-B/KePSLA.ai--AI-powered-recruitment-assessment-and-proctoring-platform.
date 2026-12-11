@@ -23,7 +23,7 @@ let initializationPromise;
 // to parse req body
 // Proctoring events may contain occasional JPEG evidence snapshots; no recording is accepted.
 app.use(express.json({ limit: "5mb" }));
-const configuredOrigins = (process.env.CORS_ORIGINS || "https://ai-proctored-system.vercel.app,http://localhost:3000,http://localhost:5000").split(",").map((origin) => origin.trim()).filter(Boolean);
+const configuredOrigins = (process.env.CORS_ORIGINS || "http://localhost:3000,http://localhost:5000,http://localhost:5001").split(",").map((origin) => origin.trim()).filter(Boolean);
 app.use(
   cors({
     origin: (origin, callback) => callback(null, !origin || configuredOrigins.includes(origin) ? origin || true : false),
@@ -43,17 +43,20 @@ app.use("/api/users", userRoutes);
 app.use("/api/users", examRoutes);
 app.use("/api/users", resultRoutes);
 
+// Keep unknown API requests JSON even when this server also serves the SPA.
+app.use("/api", (req, res) => res.status(404).json({ message: "API endpoint not found" }));
+
 // we we are deploying this in production
 // make frontend build then
 if (process.env.NODE_ENV === "production") {
   const __dirname = path.resolve();
   // we making front build folder static to serve from this app
-  app.use(express.static(path.join(__dirname, "/frontend/dist")));
+  app.use(express.static(path.join(__dirname, "frontend", "build")));
 
   // if we get an routes that are not define by us we show then index html file
   // every enpoint that is not api/users go to this index file
   app.get("*", (req, res) =>
-    res.sendFile(path.resolve(__dirname, "frontend", "dist", "index.html"))
+    res.sendFile(path.resolve(__dirname, "frontend", "build", "index.html"))
   );
 } else {
   app.get("/", (req, res) => {
@@ -78,14 +81,12 @@ export const initializeApp = async () => {
 
 export default app;
 
-if (process.env.VERCEL !== "1") {
-  initializeApp()
-    .then(() => app.listen(port, () => console.log(`server is running on http://localhost:${port}`)))
-    .catch((error) => {
-      console.error(error.message);
-      process.exit(1);
-    });
-}
+initializeApp()
+  .then(() => app.listen(port, () => console.log(`server is running on http://localhost:${port}`)))
+  .catch((error) => {
+    console.error(error.message);
+    process.exit(1);
+  });
 
 // Todos:
 // -**POST /api/users**- Register a users

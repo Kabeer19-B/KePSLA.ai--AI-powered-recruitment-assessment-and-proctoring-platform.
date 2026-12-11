@@ -108,6 +108,10 @@ const toggleResultVisibility = asyncHandler(async (req, res) => {
     res.status(404);
     throw new Error("Result not found");
   }
+  if (req.user.role === "recruiter" && !(await Exam.exists({ examId: result.examId, ownerId: req.user._id }))) {
+    res.status(404);
+    throw new Error("Result not found");
+  }
 
   result.showToCandidate = !result.showToCandidate;
   await result.save();

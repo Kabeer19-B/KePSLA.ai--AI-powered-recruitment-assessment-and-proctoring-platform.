@@ -41,6 +41,10 @@ const examSchema = mongoose.Schema(
   }
 );
 
+// Covers the dashboard ownership/publication queries and candidate availability lookups.
+examSchema.index({ ownerId: 1, published: 1, liveDate: 1, deadDate: 1 });
+examSchema.index({ assignedCandidates: 1, published: 1, liveDate: 1, deadDate: 1 });
+
 const Exam = mongoose.model("Exam", examSchema);
 
 export default Exam;
