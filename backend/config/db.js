@@ -1,12 +1,26 @@
 import mongoose from "mongoose";
 
+let connectionPromise;
+
 const connectDB = async () => {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  if (connectionPromise) return connectionPromise;
+  if (!process.env.MONGO_URL) throw new Error("MONGO_URL must be configured");
+
+  connectionPromise = mongoose.connect(process.env.MONGO_URL)
+    .then(() => {
+      console.log("MongoDB Connected");
+      return mongoose.connection;
+    })
+    .catch((error) => {
+      connectionPromise = undefined;
+      throw error;
+    });
+
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URL);
-    console.log(`MongoDB Connected:`);
+    return await connectionPromise;
   } catch (error) {
-    console.error(`Error: ${error.message}`);
-    process.exit(1);
+    throw new Error(`MongoDB connection failed: ${error.message}`);
   }
 };
 

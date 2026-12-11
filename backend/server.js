@@ -13,15 +13,12 @@ import helmet from "helmet";
 import { csrfProtection, issueCsrfToken } from "./middleware/csrfMiddleware.js";
 import { sensitiveLimiter } from "./middleware/rateLimiters.js";
 dotenv.config({ path: process.env.DOTENV_CONFIG_PATH || "backend/.env" });
-connectDB().then(ensureSingleAdmin).catch((error) => {
-  console.error(error.message);
-  process.exit(1);
-});
 const app = express();
 app.disable("x-powered-by");
 if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 app.use(helmet({ contentSecurityPolicy: process.env.NODE_ENV === "production" ? undefined : false, crossOriginEmbedderPolicy: false }));
 const port = process.env.PORT || 5000;
+let initializationPromise;
 
 // to parse req body
 // Proctoring events may contain occasional JPEG evidence snapshots; no recording is accepted.
@@ -69,9 +66,26 @@ app.use(notFound);
 app.use(errorHandler);
 
 // Server
-app.listen(port, () => {
-  console.log(`server is running on http://localhost:${port}`);
-});
+export const initializeApp = async () => {
+  if (!initializationPromise) {
+    initializationPromise = connectDB().then(ensureSingleAdmin).catch((error) => {
+      initializationPromise = undefined;
+      throw error;
+    });
+  }
+  return initializationPromise;
+};
+
+export default app;
+
+if (process.env.VERCEL !== "1") {
+  initializeApp()
+    .then(() => app.listen(port, () => console.log(`server is running on http://localhost:${port}`)))
+    .catch((error) => {
+      console.error(error.message);
+      process.exit(1);
+    });
+}
 
 // Todos:
 // -**POST /api/users**- Register a users
