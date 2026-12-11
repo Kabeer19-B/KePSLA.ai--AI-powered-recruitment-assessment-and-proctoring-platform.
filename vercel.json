@@ -1,6 +1,6 @@
 {
-  "installCommand": "npm install && npm install --prefix frontend",
-  "buildCommand": "npm run build --prefix frontend",
+  "installCommand": "npm install --include=dev && npm install --prefix frontend --include=dev",
+  "buildCommand": "npm --prefix frontend run build",
   "outputDirectory": "frontend/build",
   "rewrites": [
     {
